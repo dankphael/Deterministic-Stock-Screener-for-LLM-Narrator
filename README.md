@@ -17,15 +17,21 @@ Requires Python 3.11+.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python -m ipykernel install --user --name sti-screen --display-name "Python (sti-screen)"
 ```
+
+The last line registers the `.venv` as a Jupyter kernel. Without it, Jupyter may run the
+notebook on a different Python (e.g. an existing Anaconda `python3` kernel) that does not
+have the packages installed.
 
 Run the whole pipeline headless (re-executes the notebook in place):
 
 ```bash
-jupyter nbconvert --to notebook --execute --inplace screen.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=sti-screen screen.ipynb
 ```
 
-…or open `screen.ipynb` in Jupyter / VS Code and run all cells.
+…or open `screen.ipynb` in Jupyter / VS Code, select the **Python (sti-screen)** kernel,
+and run all cells.
 
 By default the notebook reads the **cached snapshot in `data/`**, so it reproduces the
 exact results below with no network access. To pull fresh data from Yahoo Finance, set
@@ -69,7 +75,7 @@ All logic lives in the `screener/` package; the notebook is a short walkthrough 
 
 | Module | Class | Responsibility |
 |---|---|---|
-| `universe.py` | `Universe` | Reads the STI constituent list from `data/universe_sti.csv`; benchmark `^STI`. |
+| `universe.py` | `Universe` | Pulls the STI constituent list from Yahoo Finance (cached as `data/universe_sti_<date>.csv`); benchmark `^STI`. |
 | `data.py` | `DataLoader` | Pulls prices, `Ticker.info` fields, cash-flow / balance-sheet / income-statement items, sector & industry, and FX rates from yfinance. Caches each dataset as a dated CSV. |
 | `data.py` | `DataCleaner` | Classifies banks since FCF was used as a factor for other stocks but does not behave the same for Banks, cleans prices, converts currencies, builds raw factor metrics, winsorises and z-scores them, and logs every rule that fires. |
 | `filters.py` | `Filter` + 5 subclasses | Each turns data into one score per name, re-z-scores it across the universe, and flags either tail. |
@@ -114,7 +120,6 @@ the cleaning log and, where it affects a flagged signal, into the LLM payload:
 | **Outliers.** With 30 names, one extreme value (City Developments' FCF change of −47% of market cap) would dominate the mean and standard deviation. | Each factor is winsorised at its 5th / 95th percentile before z-scoring. No names are dropped. Caps are noted in the payload. |
 | **Free cash flow growth off small bases** (e.g. +557% for Singtel). | Replaced by change in FCF ÷ market cap, which is always defined and comparable across names. |
 | **SGX tick sizes.** Low-priced stocks often close flat for several days. | Stale-price check only fires after 10 identical closes. |
-| **Earnings surprise (SUE)** was considered but not used: Yahoo's SGX analyst-estimate history is mostly years out of date. | Earnings composite uses three factors instead. |
 
 ---
 
@@ -150,10 +155,14 @@ Abridged example (UOB):
 
 ## Universe
 
-`data/universe_sti.csv` lists the 30 STI constituents with their SGX codes and a type tag
-(19 companies, 8 REITs, 3 banks). The list was taken from Yahoo's STI constituents table
-on 2026-12-10 which could be subject to webpage layout changes; the official source is the FTSE Russell / SGX STI factsheet, and membership
-should be checked against it before relying on the list.
+The 30 STI constituents are pulled from Yahoo Finance's STI components table
+(https://sg.finance.yahoo.com/quote/%5ESTI/components/) and cached as
+`data/universe_sti_<date>.csv`. Later runs reuse the latest cached list unless
+`REFRESH = True`; if the page cannot be fetched (e.g. a layout change), the pipeline falls
+back to the cached list. The current snapshot is from 2026-12-10. Each name's type
+(19 companies, 8 REITs, 3 banks) is derived from its Yahoo industry. The official source
+is the FTSE Russell / SGX STI factsheet, and membership should be checked against it before
+relying on the list.
 
 ---
 
