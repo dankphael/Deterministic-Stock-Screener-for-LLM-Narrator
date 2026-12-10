@@ -1,0 +1,1067 @@
+{
+  "header": {
+    "task": "Write a short narrative for each name explaining what is unusual about it.",
+    "universe": "Straits Times Index (30 constituents)",
+    "benchmark": "^STI",
+    "base_currency": "SGD",
+    "as_of": "2026-12-10",
+    "data_source": "Yahoo Finance via yfinance",
+    "n_screened": 30,
+    "n_passed": 12,
+    "pass_rule": "at least 2 of 5 filters flagged",
+    "how_to_read": {
+      "z": "cross-sectional z-score within the universe; positive = high tail, negative = low tail",
+      "flagged": "|z| >= 1.0; either tail is flagged",
+      "inputs": "raw values as decimals (0.05 = 5%); beta and weekly_obs are plain numbers",
+      "coverage": "factors with data / factors applicable to this name",
+      "factor_set": "'bank' = bank-specific factor set (no EBITDA/EV or FCF measures)",
+      "data_quality": "present on flagged and insufficient-data signals only; notes from cleaning that affect that filter"
+    },
+    "filters": [
+      {
+        "filter": "momentum",
+        "measures": "12-1 month price return (skips the most recent month)",
+        "high_tail": "strong momentum",
+        "low_tail": "weak momentum"
+      },
+      {
+        "filter": "value",
+        "measures": "equal-weight z of earnings yield, forward earnings yield, book-to-price, EBITDA/EV",
+        "high_tail": "cheap",
+        "low_tail": "expensive"
+      },
+      {
+        "filter": "earnings",
+        "measures": "equal-weight z of earnings growth, revenue growth, change in FCF / market cap (banks: annual net income growth and net interest income growth)",
+        "high_tail": "strong growth",
+        "low_tail": "weak growth"
+      },
+      {
+        "filter": "capital_allocation",
+        "measures": "equal-weight z of shareholder yield (dividends + net buybacks) and FCF yield",
+        "high_tail": "high cash return",
+        "low_tail": "low cash return"
+      },
+      {
+        "filter": "volatility",
+        "measures": "beta to the benchmark from weekly returns",
+        "high_tail": "high beta",
+        "low_tail": "low beta"
+      }
+    ],
+    "instructions": [
+      "Narrate only what is supported by the payload; do not invent figures, events or causes.",
+      "Lead with the flagged signals; use neutral signals only as context.",
+      "If signals conflict (e.g. cheap but weak growth), say so rather than resolving it.",
+      "Each flagged signal carries its own data_quality notes; mention any that change how the signal should be read.",
+      "Treat 'insufficient data' as unknown, not as neutral."
+    ]
+  },
+  "names": [
+    {
+      "ticker": "C09.SI",
+      "name": "City Developments Limited",
+      "type": "Company",
+      "sector": "Real Estate",
+      "industry": "Real Estate - Development",
+      "decision": {
+        "passed": true,
+        "n_flags": 3,
+        "flagged": [
+          "earnings",
+          "capital_allocation",
+          "value"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "earnings",
+          "flagged": true,
+          "signal": "strong growth",
+          "z": 1.4493,
+          "coverage": "3/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 2.367,
+            "revenue_growth": 0.611,
+            "fcf_change_to_mcap": -0.472
+          },
+          "data_quality": [
+            "Revenue growth of +61.1% is unusually high for this universe; it was capped at +33.1% when scoring, so the raw figure is more extreme than its effect on the score.",
+            "Change in free cash flow relative to market cap of -47.2% is unusually low for this universe; it was capped at -9.4% when scoring, so the raw figure is more extreme than its effect on the score."
+          ]
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": true,
+          "signal": "low cash return",
+          "z": -1.2833,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.0288,
+            "fcf_yield": -0.4226
+          },
+          "data_quality": [
+            "Free cash flow yield of -42.3% is unusually low for this universe; it was capped at +0.6% when scoring, so the raw figure is more extreme than its effect on the score."
+          ]
+        },
+        {
+          "filter": "value",
+          "flagged": true,
+          "signal": "cheap",
+          "z": 1.0821,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.1491,
+            "fwd_earnings_yield": 0.0821,
+            "book_to_price": 1.7205,
+            "ebitda_to_ev": 0.05
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.1901,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.0293
+          }
+        },
+        {
+          "filter": "volatility",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.0528,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 0.5656,
+            "weekly_obs": 52
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "U11.SI",
+      "name": "United Overseas Bank Limited",
+      "type": "Bank",
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "decision": {
+        "passed": true,
+        "n_flags": 3,
+        "flagged": [
+          "volatility",
+          "capital_allocation",
+          "earnings"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "volatility",
+          "flagged": true,
+          "signal": "high beta",
+          "z": 2.0696,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 1.4746,
+            "weekly_obs": 52
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": true,
+          "signal": "high cash return",
+          "z": 1.7659,
+          "coverage": "1/1",
+          "factor_set": "bank",
+          "inputs": {
+            "shareholder_yield": 0.078
+          },
+          "data_quality": [
+            "Classified as a bank (Yahoo industry: Banks - Regional), so EBITDA/EV, free cash flow yield and change in free cash flow are not used: for banks, deposits and loans run through cash flow and interest is revenue."
+          ]
+        },
+        {
+          "filter": "earnings",
+          "flagged": true,
+          "signal": "weak growth",
+          "z": -1.415,
+          "coverage": "2/2",
+          "factor_set": "bank",
+          "inputs": {
+            "earnings_growth": -0.229,
+            "revenue_growth": -0.033
+          },
+          "data_quality": [
+            "Classified as a bank (Yahoo industry: Banks - Regional), so EBITDA/EV, free cash flow yield and change in free cash flow are not used: for banks, deposits and loans run through cash flow and interest is revenue.",
+            "Yahoo has no earnings growth figure for this bank; used net income growth from the annual statements instead (-22.9%, fiscal year ending 2025-12-31 vs 2024-12-31).",
+            "Yahoo's revenue growth figure (+53.3%) is unreliable for banks; used net interest income growth from the annual statements instead (-3.3%, fiscal year ending 2025-12-31 vs 2024-12-31)."
+          ]
+        },
+        {
+          "filter": "value",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.9248,
+          "coverage": "3/3",
+          "factor_set": "bank",
+          "inputs": {
+            "earnings_yield": 0.094,
+            "fwd_earnings_yield": 0.0983,
+            "book_to_price": 0.8786
+          }
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.4561,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.1452
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "S63.SI",
+      "name": "Singapore Technologies Engineering Ltd",
+      "type": "Company",
+      "sector": "Industrials",
+      "industry": "Aerospace & Defense",
+      "decision": {
+        "passed": true,
+        "n_flags": 3,
+        "flagged": [
+          "value",
+          "volatility",
+          "capital_allocation"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "value",
+          "flagged": true,
+          "signal": "expensive",
+          "z": -1.9571,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.0203,
+            "fwd_earnings_yield": 0.0431,
+            "book_to_price": 0.0913,
+            "ebitda_to_ev": 0.0508
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "volatility",
+          "flagged": true,
+          "signal": "high beta",
+          "z": 1.2269,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 1.0948,
+            "weekly_obs": 52
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": true,
+          "signal": "low cash return",
+          "z": -1.119,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.0213,
+            "fcf_yield": 0.04
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.8012,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.207
+          }
+        },
+        {
+          "filter": "earnings",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.1742,
+          "coverage": "3/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 0.272,
+            "revenue_growth": 0.111,
+            "fcf_change_to_mcap": -0.0016
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "S68.SI",
+      "name": "Singapore Exchange Limited",
+      "type": "Company",
+      "sector": "Financial Services",
+      "industry": "Financial Data & Stock Exchanges",
+      "decision": {
+        "passed": true,
+        "n_flags": 3,
+        "flagged": [
+          "value",
+          "momentum",
+          "capital_allocation"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "value",
+          "flagged": true,
+          "signal": "expensive",
+          "z": -1.9173,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.031,
+            "fwd_earnings_yield": 0.0393,
+            "book_to_price": 0.1048,
+            "ebitda_to_ev": 0.0434
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "momentum",
+          "flagged": true,
+          "signal": "strong momentum",
+          "z": 1.1593,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.2712
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": true,
+          "signal": "low cash return",
+          "z": -1.1405,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.0225,
+            "fcf_yield": 0.035
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "earnings",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.5178,
+          "coverage": "3/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 0.15,
+            "revenue_growth": 0.196,
+            "fcf_change_to_mcap": 0.0007
+          }
+        },
+        {
+          "filter": "volatility",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.4894,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 0.7624,
+            "weekly_obs": 52
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "5E2.SI",
+      "name": "Seatrium Limited",
+      "type": "Company",
+      "sector": "Energy",
+      "industry": "Oil & Gas Equipment & Services",
+      "decision": {
+        "passed": true,
+        "n_flags": 3,
+        "flagged": [
+          "value",
+          "capital_allocation",
+          "earnings"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "value",
+          "flagged": true,
+          "signal": "cheap",
+          "z": 2.1663,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.1246,
+            "fwd_earnings_yield": 0.1071,
+            "book_to_price": 1.5582,
+            "ebitda_to_ev": 0.1452
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": true,
+          "signal": "low cash return",
+          "z": -1.6793,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.0148,
+            "fcf_yield": 0.0044
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "earnings",
+          "flagged": true,
+          "signal": "strong growth",
+          "z": 1.1028,
+          "coverage": "3/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 1.572,
+            "revenue_growth": 0.047,
+            "fcf_change_to_mcap": 0.0054
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.8304,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": -0.0854
+          }
+        },
+        {
+          "filter": "volatility",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.6307,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 0.8261,
+            "weekly_obs": 52
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "O39.SI",
+      "name": "Oversea-Chinese Banking Corporation Limited",
+      "type": "Bank",
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "decision": {
+        "passed": true,
+        "n_flags": 3,
+        "flagged": [
+          "momentum",
+          "volatility",
+          "earnings"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "momentum",
+          "flagged": true,
+          "signal": "strong momentum",
+          "z": 2.9067,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.5843
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "volatility",
+          "flagged": true,
+          "signal": "high beta",
+          "z": 2.3112,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 1.5835,
+            "weekly_obs": 52
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "earnings",
+          "flagged": true,
+          "signal": "weak growth",
+          "z": -1.3603,
+          "coverage": "2/2",
+          "factor_set": "bank",
+          "inputs": {
+            "earnings_growth": -0.0247,
+            "revenue_growth": -0.062
+          },
+          "data_quality": [
+            "Classified as a bank (Yahoo industry: Banks - Regional), so EBITDA/EV, free cash flow yield and change in free cash flow are not used: for banks, deposits and loans run through cash flow and interest is revenue.",
+            "Yahoo has no earnings growth figure for this bank; used net income growth from the annual statements instead (-2.5%, fiscal year ending 2025-12-31 vs 2024-12-31).",
+            "Yahoo's revenue growth figure (+0.7%) is unreliable for banks; used net interest income growth from the annual statements instead (-6.2%, fiscal year ending 2025-12-31 vs 2024-12-31)."
+          ]
+        },
+        {
+          "filter": "value",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.4085,
+          "coverage": "3/3",
+          "factor_set": "bank",
+          "inputs": {
+            "earnings_yield": 0.067,
+            "fwd_earnings_yield": 0.0735,
+            "book_to_price": 0.5297
+          }
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.314,
+          "coverage": "1/1",
+          "factor_set": "bank",
+          "inputs": {
+            "shareholder_yield": 0.0413
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "BS6.SI",
+      "name": "Yangzijiang Shipbuilding (Holdings) Ltd.",
+      "type": "Company",
+      "sector": "Industrials",
+      "industry": "Aerospace & Defense",
+      "decision": {
+        "passed": true,
+        "n_flags": 2,
+        "flagged": [
+          "momentum",
+          "value"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "momentum",
+          "flagged": true,
+          "signal": "strong momentum",
+          "z": 2.0226,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.4259
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "value",
+          "flagged": true,
+          "signal": "cheap",
+          "z": 1.2158,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.1099,
+            "fwd_earnings_yield": 0.1344,
+            "book_to_price": 0.3595,
+            "ebitda_to_ev": 0.1445
+          },
+          "data_quality": [
+            "Reports its financials in CNY but trades in SGD; statement figures were converted at 0.1937 SGD per CNY before calculating ratios.",
+            "Forward earnings yield of +13.4% is unusually high for this universe; it was capped at +11.0% when scoring, so the raw figure is more extreme than its effect on the score."
+          ]
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.9782,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.0309,
+            "fcf_yield": 0.028
+          }
+        },
+        {
+          "filter": "earnings",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.1257,
+          "coverage": "3/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 0.287,
+            "revenue_growth": 0.362,
+            "fcf_change_to_mcap": -0.1051
+          }
+        },
+        {
+          "filter": "volatility",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.0939,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 0.5842,
+            "weekly_obs": 52
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "F34.SI",
+      "name": "Wilmar International Limited",
+      "type": "Company",
+      "sector": "Consumer Defensive",
+      "industry": "Packaged Foods",
+      "decision": {
+        "passed": true,
+        "n_flags": 2,
+        "flagged": [
+          "value",
+          "earnings"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "value",
+          "flagged": true,
+          "signal": "cheap",
+          "z": 1.8579,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.1049,
+            "fwd_earnings_yield": 0.1117,
+            "book_to_price": 1.6099,
+            "ebitda_to_ev": 0.1235
+          },
+          "data_quality": [
+            "Reports its financials in USD but trades in SGD; statement figures were converted at 1.292 SGD per USD before calculating ratios."
+          ]
+        },
+        {
+          "filter": "earnings",
+          "flagged": true,
+          "signal": "strong growth",
+          "z": 1.403,
+          "coverage": "3/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 0.021,
+            "revenue_growth": 0.172,
+            "fcf_change_to_mcap": 0.109
+          },
+          "data_quality": [
+            "Reports its financials in USD but trades in SGD; statement figures were converted at 1.292 SGD per USD before calculating ratios."
+          ]
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.2806,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.0131
+          }
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.262,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.0488,
+            "fcf_yield": 0.0943
+          }
+        },
+        {
+          "filter": "volatility",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.1461,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 0.476,
+            "weekly_obs": 52
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "D05.SI",
+      "name": "DBS Group Holdings Ltd",
+      "type": "Bank",
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "decision": {
+        "passed": true,
+        "n_flags": 2,
+        "flagged": [
+          "momentum",
+          "volatility"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "momentum",
+          "flagged": true,
+          "signal": "strong momentum",
+          "z": 1.6724,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.3631
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "volatility",
+          "flagged": true,
+          "signal": "high beta",
+          "z": 1.5678,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 1.2484,
+            "weekly_obs": 52
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "earnings",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.8699,
+          "coverage": "2/2",
+          "factor_set": "bank",
+          "inputs": {
+            "earnings_growth": -0.0274,
+            "revenue_growth": 0.0053
+          }
+        },
+        {
+          "filter": "value",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.8179,
+          "coverage": "3/3",
+          "factor_set": "bank",
+          "inputs": {
+            "earnings_yield": 0.0598,
+            "fwd_earnings_yield": 0.0671,
+            "book_to_price": 0.3728
+          }
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.0326,
+          "coverage": "1/1",
+          "factor_set": "bank",
+          "inputs": {
+            "shareholder_yield": 0.0463
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "D01.SI",
+      "name": "DFI Retail Group Holdings Limited",
+      "type": "Company",
+      "sector": "Consumer Defensive",
+      "industry": "Grocery Stores",
+      "decision": {
+        "passed": true,
+        "n_flags": 2,
+        "flagged": [
+          "capital_allocation",
+          "volatility"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "capital_allocation",
+          "flagged": true,
+          "signal": "high cash return",
+          "z": 2.3433,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.1595,
+            "fcf_yield": 0.2023
+          },
+          "data_quality": [
+            "Shareholder yield of +15.9% is unusually high for this universe; it was capped at +8.1% when scoring, so the raw figure is more extreme than its effect on the score."
+          ]
+        },
+        {
+          "filter": "volatility",
+          "flagged": true,
+          "signal": "low beta",
+          "z": -1.469,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": -0.1202,
+            "weekly_obs": 52
+          },
+          "data_quality": [
+            "Shares trade in USD; prices were converted to SGD at daily exchange rates, so returns and beta include currency moves."
+          ]
+        },
+        {
+          "filter": "value",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.6829,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.083,
+            "fwd_earnings_yield": 0.065,
+            "book_to_price": 0.0592,
+            "ebitda_to_ev": 0.0678
+          }
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.6452,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": -0.0522
+          }
+        },
+        {
+          "filter": "earnings",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.2646,
+          "coverage": "2/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": null,
+            "revenue_growth": -0.057,
+            "fcf_change_to_mcap": 0.032
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "J69U.SI",
+      "name": "Frasers Centrepoint Trust",
+      "type": "REIT",
+      "sector": "Real Estate",
+      "industry": "REIT - Retail",
+      "decision": {
+        "passed": true,
+        "n_flags": 2,
+        "flagged": [
+          "earnings",
+          "volatility"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "earnings",
+          "flagged": true,
+          "signal": "strong growth",
+          "z": 2.9552,
+          "coverage": "2/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 1.279,
+            "revenue_growth": 0.293,
+            "fcf_change_to_mcap": null
+          },
+          "data_quality": [
+            "Change in free cash flow relative to market cap is not available from Yahoo; it was left blank rather than estimated, and the score uses the remaining measures."
+          ]
+        },
+        {
+          "filter": "volatility",
+          "flagged": true,
+          "signal": "low beta",
+          "z": -1.1795,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 0.0103,
+            "weekly_obs": 52
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.2941,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.0107
+          }
+        },
+        {
+          "filter": "capital_allocation",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.222,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": 0.0603,
+            "fcf_yield": 0.0612
+          }
+        },
+        {
+          "filter": "value",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.0431,
+          "coverage": "4/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.0855,
+            "fwd_earnings_yield": 0.0598,
+            "book_to_price": 1.1716,
+            "ebitda_to_ev": 0.0621
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "AJBU.SI",
+      "name": "Keppel DC REIT",
+      "type": "REIT",
+      "sector": "Real Estate",
+      "industry": "REIT - Office",
+      "decision": {
+        "passed": true,
+        "n_flags": 2,
+        "flagged": [
+          "capital_allocation",
+          "volatility"
+        ]
+      },
+      "signals": [
+        {
+          "filter": "capital_allocation",
+          "flagged": true,
+          "signal": "low cash return",
+          "z": -1.3944,
+          "coverage": "2/2",
+          "factor_set": "standard",
+          "inputs": {
+            "shareholder_yield": -0.0516,
+            "fcf_yield": 0.0405
+          },
+          "data_quality": [
+            "Shareholder yield of -5.2% is unusually low for this universe; it was capped at +1.1% when scoring, so the raw figure is more extreme than its effect on the score."
+          ]
+        },
+        {
+          "filter": "volatility",
+          "flagged": true,
+          "signal": "low beta",
+          "z": -1.1461,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "beta": 0.0253,
+            "weekly_obs": 52
+          },
+          "data_quality": []
+        },
+        {
+          "filter": "earnings",
+          "flagged": false,
+          "signal": "neutral",
+          "z": 0.287,
+          "coverage": "3/3",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_growth": 0.067,
+            "revenue_growth": 0.146,
+            "fcf_change_to_mcap": 0.0064
+          }
+        },
+        {
+          "filter": "value",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.2192,
+          "coverage": "3/4",
+          "factor_set": "standard",
+          "inputs": {
+            "earnings_yield": 0.0804,
+            "fwd_earnings_yield": 0.0634,
+            "book_to_price": 0.7535,
+            "ebitda_to_ev": null
+          }
+        },
+        {
+          "filter": "momentum",
+          "flagged": false,
+          "signal": "neutral",
+          "z": -0.1751,
+          "coverage": "1/1",
+          "factor_set": "standard",
+          "inputs": {
+            "return_12_1": 0.032
+          }
+        }
+      ]
+    }
+  ]
+}
